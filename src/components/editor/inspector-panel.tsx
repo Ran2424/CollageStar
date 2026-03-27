@@ -1,0 +1,102 @@
+import { LayerActions } from "@/src/components/editor/layer-actions";
+import type { CanvasElement, EditorTemplate } from "@/src/lib/editor/demo-editor-data";
+
+interface InspectorPanelProps {
+  template: EditorTemplate;
+  selectedElement: CanvasElement | undefined;
+  onRotateLeft: () => void;
+  onRotateRight: () => void;
+  onBringForward: () => void;
+  onSendBackward: () => void;
+  onApplyFrame: (frame: string) => void;
+  onApplyFilter: (filterPreset: string) => void;
+}
+
+export function InspectorPanel({
+  template,
+  selectedElement,
+  onRotateLeft,
+  onRotateRight,
+  onBringForward,
+  onSendBackward,
+  onApplyFrame,
+  onApplyFilter
+}: InspectorPanelProps) {
+  const filterPresets = ["暖调胶片", "冷蓝杂志", "柔和褪色"];
+  const framePresets = ["经典白拍立得", "宽白边", "黑色相框"];
+
+  return (
+    <aside className="editor-panel inspector-panel" role="complementary">
+      <div className="panel-header">
+        <div>
+          <p className="panel-kicker">Inspector</p>
+          <h2>属性调节</h2>
+        </div>
+        <span className="panel-pill">{template.name}</span>
+      </div>
+
+      <div className="inspector-block">
+        <p className="inspector-label">当前选中元素</p>
+        <strong aria-label="当前选中元素">{selectedElement?.name ?? "未选中元素"}</strong>
+        <span aria-label="当前旋转角度">
+          {selectedElement ? `${selectedElement.rotation}°` : "未设置"}
+        </span>
+        <span aria-label="当前边框样式">{selectedElement?.frame ?? "未设置"}</span>
+        <span aria-label="当前滤镜">{selectedElement?.filterPreset ?? "未设置"}</span>
+      </div>
+
+      <div className="inspector-block">
+        <p className="inspector-label">滤镜建议</p>
+        <div className="preset-stack">
+          {filterPresets.map((filterPreset) => {
+            const active = selectedElement?.filterPreset === filterPreset;
+
+            return (
+              <button
+                key={filterPreset}
+                type="button"
+                className={active ? "preset-chip active" : "preset-chip"}
+                onClick={() => onApplyFilter(filterPreset)}
+                aria-label={`应用滤镜 ${filterPreset}`}
+              >
+                {filterPreset}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="inspector-block">
+        <p className="inspector-label">快速排列</p>
+        <LayerActions
+          disabled={!selectedElement}
+          onRotateLeft={onRotateLeft}
+          onRotateRight={onRotateRight}
+          onBringForward={onBringForward}
+          onSendBackward={onSendBackward}
+        />
+      </div>
+
+      <div className="inspector-block">
+        <p className="inspector-label">边框样式</p>
+        <div className="preset-stack">
+          {framePresets.map((framePreset) => {
+            const active = selectedElement?.frame === framePreset;
+
+            return (
+              <button
+                key={framePreset}
+                type="button"
+                className={active ? "preset-chip active" : "preset-chip"}
+                onClick={() => onApplyFrame(framePreset)}
+                aria-label={`应用边框 ${framePreset}`}
+              >
+                {framePreset}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </aside>
+  );
+}

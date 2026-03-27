@@ -1,0 +1,54 @@
+import type { CanvasElement, EditorTemplate } from "@/src/lib/editor/demo-editor-data";
+
+interface CanvasStageProps {
+  template: EditorTemplate;
+  elements: CanvasElement[];
+  selectedElementId: string | null;
+  onSelectElement: (elementId: string) => void;
+}
+
+export function CanvasStage({
+  template,
+  elements,
+  selectedElementId,
+  onSelectElement
+}: CanvasStageProps) {
+  const orderedElements = [...elements].sort((left, right) => left.zIndex - right.zIndex);
+
+  return (
+    <main className="editor-canvas-shell">
+      <div className="canvas-toolbar-row">
+        <div>
+          <p className="panel-kicker">Canvas</p>
+          <h2>拼贴画布</h2>
+        </div>
+        <div className="canvas-meta">
+          <span aria-label="当前模板">{template.name}</span>
+          <span aria-label="元素计数">{orderedElements.length}</span>
+        </div>
+      </div>
+      <div className="editor-canvas" data-template={template.id}>
+        {orderedElements.map((element, index) => {
+          const active = element.id === selectedElementId;
+
+          return (
+            <button
+              key={element.id}
+              type="button"
+              className={active ? "canvas-item active" : "canvas-item"}
+              style={{
+                transform: `rotate(${element.rotation}deg) translateY(${index % 2 === 0 ? "0px" : "16px"})`
+              }}
+              onClick={() => onSelectElement(element.id)}
+              aria-pressed={active}
+            >
+              <span className="canvas-item-frame">{element.frame}</span>
+              <strong>{element.name}</strong>
+              <span>{element.rotation}°</span>
+            </button>
+          );
+        })}
+      </div>
+    </main>
+  );
+}
