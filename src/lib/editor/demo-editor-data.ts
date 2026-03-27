@@ -68,11 +68,39 @@ export const editorTemplates: EditorTemplate[] = [
   }
 ];
 
+export function getDemoAssetUrl(fileName: string) {
+  return `/api/demo-assets/${fileName}`;
+}
+
 export const editorAssets: EditorAsset[] = [
-  { id: "asset-1", name: "春游合照", tone: "暖调人像", badge: "新上传" },
-  { id: "asset-2", name: "露台咖啡", tone: "复古棕调", badge: "模板推荐" },
-  { id: "asset-3", name: "花束特写", tone: "柔和高光", badge: "高频使用" },
-  { id: "asset-4", name: "海边落日", tone: "清冷蓝调", badge: "适合封面" }
+  {
+    id: "asset-1",
+    name: "春游合照",
+    tone: "暖调人像",
+    badge: "新上传",
+    previewUrl: getDemoAssetUrl("WechatIMG15572.jpg")
+  },
+  {
+    id: "asset-2",
+    name: "露台咖啡",
+    tone: "复古棕调",
+    badge: "模板推荐",
+    previewUrl: getDemoAssetUrl("WechatIMG15573.jpg")
+  },
+  {
+    id: "asset-3",
+    name: "花束特写",
+    tone: "柔和高光",
+    badge: "高频使用",
+    previewUrl: getDemoAssetUrl("WechatIMG15574.jpg")
+  },
+  {
+    id: "asset-4",
+    name: "海边落日",
+    tone: "清冷蓝调",
+    badge: "适合封面",
+    previewUrl: getDemoAssetUrl("WechatIMG15575.jpg")
+  }
 ];
 
 export const initialCanvasElements: CanvasElement[] = [

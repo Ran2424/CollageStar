@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { CanvasElement, EditorTemplate } from "@/src/lib/editor/demo-editor-data";
+import type { CanvasElement, EditorAsset, EditorTemplate } from "@/src/lib/editor/demo-editor-data";
 
 interface CanvasStageProps {
   template: EditorTemplate;
+  assets: EditorAsset[];
   elements: CanvasElement[];
   selectedElementId: string | null;
   onSelectElement: (elementId: string) => void;
@@ -54,6 +55,7 @@ function getFrameClassName(frame: string) {
 
 export function CanvasStage({
   template,
+  assets,
   elements,
   selectedElementId,
   onSelectElement,
@@ -61,6 +63,7 @@ export function CanvasStage({
 }: CanvasStageProps) {
   const orderedElements = [...elements].sort((left, right) => left.zIndex - right.zIndex);
   const interactionRef = useRef<DragInteraction | null>(null);
+  const assetById = new Map(assets.map((asset) => [asset.id, asset]));
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
@@ -113,6 +116,11 @@ export function CanvasStage({
         {orderedElements.map((element) => {
           const active = element.id === selectedElementId;
           const frameClassName = getFrameClassName(element.frame);
+          const asset = assetById.get(element.assetId);
+          const photoPreviewStyle =
+            element.kind === "image" && asset?.previewUrl
+              ? { backgroundImage: `url(${asset.previewUrl})` }
+              : undefined;
 
           return (
             <div
@@ -146,6 +154,13 @@ export function CanvasStage({
               aria-pressed={active}
               aria-label={`画布元素 ${element.content}`}
             >
+              {element.kind === "image" ? (
+                <div
+                  className="canvas-photo"
+                  aria-label={`图片预览 ${element.content}`}
+                  style={photoPreviewStyle}
+                />
+              ) : null}
               <span className="canvas-item-frame">{element.kind === "text" ? "文字层" : element.frame}</span>
               <strong>{element.content}</strong>
               <span>{element.rotation}°</span>

@@ -301,6 +301,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
         </div>
         <CanvasStage
           template={activeTemplate}
+          assets={assets}
           elements={elements}
           selectedElementId={selectedElementId}
           onSelectElement={setSelectedElementId}

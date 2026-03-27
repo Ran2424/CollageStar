@@ -175,6 +175,48 @@ describe("EditorShell", () => {
     expect(screen.getByRole("button", { name: "画布元素 回到现场" })).toBeInTheDocument();
   });
 
+  it("hydrates missing preview urls when restoring older saved demo assets", () => {
+    window.localStorage.setItem(
+      "collage-project:sample-polaroid-wall",
+      JSON.stringify({
+        activeTemplateId: "polaroid-wall",
+        selectedElementId: "element-1",
+        assets: [
+          { id: "asset-1", name: "春游合照", tone: "暖调人像", badge: "新上传" },
+          { id: "asset-2", name: "露台咖啡", tone: "复古棕调", badge: "模板推荐" }
+        ],
+        elements: [
+          {
+            id: "element-1",
+            assetId: "asset-2",
+            name: "露台咖啡",
+            kind: "image",
+            content: "露台咖啡",
+            x: 56,
+            y: 48,
+            width: 210,
+            height: 280,
+            rotation: -8,
+            zIndex: 1,
+            frame: "经典白拍立得",
+            filterPreset: "暖调胶片",
+            brightness: 0
+          }
+        ]
+      })
+    );
+
+    const { container } = render(<EditorShell projectId="sample-polaroid-wall" />);
+    const preview = container.querySelector(".asset-preview");
+
+    expect(preview).toHaveStyle({
+      backgroundImage: 'url("/api/demo-assets/WechatIMG15572.jpg")'
+    });
+    expect(screen.getByLabelText("图片预览 露台咖啡")).toHaveStyle({
+      backgroundImage: 'url("/api/demo-assets/WechatIMG15573.jpg")'
+    });
+  });
+
   it("updates image adjustment sliders for the selected image", async () => {
     const user = userEvent.setup();
 
@@ -222,6 +264,19 @@ describe("EditorShell", () => {
     expect(screen.getByRole("button", { name: "把 旅行底片 加入画布" })).toBeInTheDocument();
   });
 
+  it("renders demo asset previews from the local data directory", () => {
+    const { container } = render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    const demoAssetCard = screen.getByText("春游合照").closest("article");
+    const preview = demoAssetCard?.querySelector(".asset-preview");
+
+    expect(preview).toHaveStyle({
+      backgroundImage: 'url("/api/demo-assets/WechatIMG15572.jpg")',
+      backgroundSize: "cover"
+    });
+    expect(container.querySelectorAll(".asset-preview")).toHaveLength(4);
+  });
+
   it("adds a locally uploaded file to the canvas", async () => {
     const user = userEvent.setup();
 
@@ -236,6 +291,17 @@ describe("EditorShell", () => {
     expect(screen.getByLabelText("当前选中元素")).toHaveTextContent("旅行底片");
     expect(screen.getByRole("button", { name: "画布元素 旅行底片" })).toBeInTheDocument();
     expect(screen.getByLabelText("元素计数")).toHaveTextContent("4");
+  });
+
+  it("renders demo photos on the canvas for image elements", () => {
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    expect(screen.getByLabelText("图片预览 露台咖啡")).toHaveStyle({
+      backgroundImage: 'url("/api/demo-assets/WechatIMG15573.jpg")'
+    });
+    expect(screen.getByLabelText("图片预览 海边落日")).toHaveStyle({
+      backgroundImage: 'url("/api/demo-assets/WechatIMG15575.jpg")'
+    });
   });
 
   it("moves a selected element by dragging on the canvas", () => {

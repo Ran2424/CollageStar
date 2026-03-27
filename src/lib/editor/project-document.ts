@@ -1,4 +1,4 @@
-import type { CanvasElement, EditorAsset, TemplateId } from "@/src/lib/editor/demo-editor-data";
+import { editorAssets, type CanvasElement, type EditorAsset, type TemplateId } from "@/src/lib/editor/demo-editor-data";
 
 export interface EditorProjectDocument {
   activeTemplateId: TemplateId;
@@ -50,7 +50,17 @@ export function parseEditorProjectDocument(rawValue: string | null): EditorProje
         height: typeof element.height === "number" ? element.height : 280,
         brightness: typeof element.brightness === "number" ? element.brightness : 0
       })),
-      assets: Array.isArray(parsed.assets) ? parsed.assets : []
+      assets: Array.isArray(parsed.assets)
+        ? parsed.assets.map((asset) => {
+            const demoAsset = editorAssets.find((entry) => entry.id === asset.id);
+
+            return {
+              ...demoAsset,
+              ...asset,
+              previewUrl: asset.previewUrl ?? demoAsset?.previewUrl
+            };
+          })
+        : []
     };
   } catch {
     return null;
