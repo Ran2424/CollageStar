@@ -222,6 +222,22 @@ describe("EditorShell", () => {
     expect(screen.getByRole("button", { name: "把 旅行底片 加入画布" })).toBeInTheDocument();
   });
 
+  it("adds a locally uploaded file to the canvas", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    const input = screen.getByLabelText("上传本地图片");
+    const file = new File(["demo"], "旅行底片.png", { type: "image/png" });
+
+    await user.upload(input, file);
+    await user.click(screen.getByRole("button", { name: "把 旅行底片 加入画布" }));
+
+    expect(screen.getByLabelText("当前选中元素")).toHaveTextContent("旅行底片");
+    expect(screen.getByRole("button", { name: "画布元素 旅行底片" })).toBeInTheDocument();
+    expect(screen.getByLabelText("元素计数")).toHaveTextContent("4");
+  });
+
   it("moves a selected element by dragging on the canvas", () => {
     render(<EditorShell projectId="sample-polaroid-wall" />);
 

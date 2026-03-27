@@ -113,7 +113,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
   };
 
   const handleAddAsset = (assetId: string) => {
-    const asset = editorAssets.find((entry) => entry.id === assetId);
+    const asset = assets.find((entry) => entry.id === assetId);
 
     if (!asset) {
       return;
@@ -133,8 +133,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
       rotation: 4,
       zIndex: elements.length + 1,
       frame: activeTemplateId === "vintage-magazine" ? "黑色相框" : "经典白拍立得",
-      filterPreset: activeTemplateId === "film-grid" ? "冷蓝杂志" : "暖调胶片"
-      ,
+      filterPreset: activeTemplateId === "film-grid" ? "冷蓝杂志" : "暖调胶片",
       brightness: 0
     };
 
