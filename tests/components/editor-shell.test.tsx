@@ -1,8 +1,13 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EditorShell } from "@/src/components/editor/editor-shell";
+
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.useRealTimers();
+});
 
 describe("EditorShell", () => {
   it("renders the editor workspace with toolbar, templates, assets, canvas, and inspector", () => {
@@ -87,5 +92,69 @@ describe("EditorShell", () => {
     await user.type(screen.getByLabelText("文字内容"), "春天请回答");
 
     expect(screen.getByRole("button", { name: "画布元素 春天请回答" })).toBeInTheDocument();
+  });
+
+  it("autosaves the project document after editor changes", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    await user.click(screen.getByRole("button", { name: "切换到模板 复古杂志拼贴" }));
+    await user.click(screen.getByRole("button", { name: "添加文字" }));
+    await user.clear(screen.getByLabelText("文字内容"));
+    await user.type(screen.getByLabelText("文字内容"), "已保存文案");
+
+    expect(screen.getByText("保存中...")).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(window.localStorage.getItem("collage-project:sample-polaroid-wall")).not.toBeNull();
+      expect(screen.getByText("已保存")).toBeInTheDocument();
+    });
+
+    const rawDocument = window.localStorage.getItem("collage-project:sample-polaroid-wall");
+    const parsedDocument = JSON.parse(rawDocument ?? "{}");
+
+    expect(parsedDocument.activeTemplateId).toBe("vintage-magazine");
+    expect(parsedDocument.elements.at(-1)?.content).toBe("已保存文案");
+  });
+
+  it("restores a saved project document from localStorage on mount", () => {
+    window.localStorage.setItem(
+      "collage-project:sample-polaroid-wall",
+      JSON.stringify({
+        activeTemplateId: "vintage-magazine",
+        selectedElementId: "element-text-1",
+        elements: [
+          {
+            id: "element-1",
+            assetId: "asset-2",
+            name: "露台咖啡",
+            kind: "image",
+            content: "露台咖啡",
+            rotation: -8,
+            zIndex: 1,
+            frame: "经典白拍立得",
+            filterPreset: "暖调胶片"
+          },
+          {
+            id: "element-text-1",
+            assetId: "text-layer",
+            name: "回到现场",
+            kind: "text",
+            content: "回到现场",
+            rotation: 0,
+            zIndex: 2,
+            frame: "无边框",
+            filterPreset: "无滤镜"
+          }
+        ]
+      })
+    );
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    expect(screen.getByLabelText("当前模板")).toHaveTextContent("复古杂志拼贴");
+    expect(screen.getByLabelText("当前选中元素")).toHaveTextContent("回到现场");
+    expect(screen.getByRole("button", { name: "画布元素 回到现场" })).toBeInTheDocument();
   });
 });
