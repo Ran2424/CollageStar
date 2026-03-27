@@ -86,8 +86,9 @@ describe("EditorShell", () => {
     await user.click(screen.getByRole("button", { name: "应用卡片比例 1:1" }));
     await user.click(screen.getByRole("button", { name: "应用卡片比例 贴合原图" }));
 
-    expect(screen.getByLabelText("当前尺寸")).toHaveTextContent("210 × 280");
+    expect(screen.getByLabelText("当前尺寸")).toHaveTextContent("210 × 140");
     expect(screen.getByLabelText("当前卡片比例")).toHaveTextContent("贴合原图");
+    expect(screen.getByRole("button", { name: "画布元素 露台咖啡" })).toHaveClass("frame-borderless");
   });
 
   it("updates the selected filter preset from the inspector", async () => {

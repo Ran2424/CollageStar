@@ -448,6 +448,14 @@ a {
   outline: 3px solid rgba(199, 100, 69, 0.4);
 }
 
+.canvas-item-fit-photo {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .canvas-item-text {
   display: flex;
   align-items: center;
@@ -492,6 +500,10 @@ a {
 
 .frame-generic {
   border: 10px solid rgba(255, 255, 255, 0.85);
+}
+
+.canvas-item-fit-photo.frame-borderless {
+  box-shadow: none;
 }
 
 .canvas-item-frame {

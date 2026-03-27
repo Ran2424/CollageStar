@@ -18,6 +18,7 @@ export interface EditorAsset {
   tone: string;
   badge: string;
   previewUrl?: string;
+  aspectRatio?: number;
 }
 
 export interface CanvasElement {
@@ -84,28 +85,32 @@ export const editorAssets: EditorAsset[] = [
     name: "春游合照",
     tone: "暖调人像",
     badge: "新上传",
-    previewUrl: getDemoAssetUrl("WechatIMG15572.jpg")
+    previewUrl: getDemoAssetUrl("WechatIMG15572.jpg"),
+    aspectRatio: 1280 / 2553
   },
   {
     id: "asset-2",
     name: "露台咖啡",
     tone: "复古棕调",
     badge: "模板推荐",
-    previewUrl: getDemoAssetUrl("WechatIMG15573.jpg")
+    previewUrl: getDemoAssetUrl("WechatIMG15573.jpg"),
+    aspectRatio: 1440 / 960
   },
   {
     id: "asset-3",
     name: "花束特写",
     tone: "柔和高光",
     badge: "高频使用",
-    previewUrl: getDemoAssetUrl("WechatIMG15574.jpg")
+    previewUrl: getDemoAssetUrl("WechatIMG15574.jpg"),
+    aspectRatio: 1440 / 960
   },
   {
     id: "asset-4",
     name: "海边落日",
     tone: "清冷蓝调",
     badge: "适合封面",
-    previewUrl: getDemoAssetUrl("WechatIMG15575.jpg")
+    previewUrl: getDemoAssetUrl("WechatIMG15575.jpg"),
+    aspectRatio: 1256 / 1882
   }
 ];
 

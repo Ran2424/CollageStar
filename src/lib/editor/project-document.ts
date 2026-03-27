@@ -70,7 +70,8 @@ export function parseEditorProjectDocument(rawValue: string | null): EditorProje
             return {
               ...demoAsset,
               ...asset,
-              previewUrl: asset.previewUrl ?? demoAsset?.previewUrl
+              previewUrl: asset.previewUrl ?? demoAsset?.previewUrl,
+              aspectRatio: asset.aspectRatio ?? demoAsset?.aspectRatio
             };
           })
         : []

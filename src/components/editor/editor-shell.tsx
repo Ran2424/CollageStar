@@ -256,9 +256,12 @@ export function EditorShell({ projectId }: EditorShellProps) {
   };
 
   const handleApplyCardRatio = (aspectRatio: number | null) => {
+    const selectedAsset = assets.find((asset) => asset.id === selectedElement?.assetId);
+    const nextAspectRatio = aspectRatio ?? selectedAsset?.aspectRatio ?? selectedElement?.aspectRatio ?? 1;
+
     updateSelectedElement((element) => ({
       ...element,
-      aspectRatio: aspectRatio ?? initialCanvasElements.find((entry) => entry.assetId === element.assetId)?.aspectRatio ?? element.aspectRatio,
+      aspectRatio: nextAspectRatio,
       cardRatioMode: aspectRatio === null ? "fit-photo" : "preset",
       cardRatioLabel:
         aspectRatio === null
@@ -270,13 +273,11 @@ export function EditorShell({ projectId }: EditorShellProps) {
               : aspectRatio === 4 / 5
                 ? "4:5"
                 : "16:9",
+      frame: aspectRatio === null ? "无边框" : element.frame,
       height: Math.max(
         120,
         Math.round(
-          element.width /
-            (aspectRatio ??
-              initialCanvasElements.find((entry) => entry.assetId === element.assetId)?.aspectRatio ??
-              element.aspectRatio)
+          element.width / nextAspectRatio
         )
       )
     }));

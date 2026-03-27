@@ -136,8 +136,12 @@ export function CanvasStage({
           const className =
             element.kind === "image"
               ? active
-                ? `canvas-item active canvas-item-${element.kind} ${frameClassName}`
-                : `canvas-item canvas-item-${element.kind} ${frameClassName}`
+                ? `canvas-item active canvas-item-${element.kind} ${frameClassName} ${
+                    element.cardRatioMode === "fit-photo" ? "canvas-item-fit-photo" : ""
+                  }`
+                : `canvas-item canvas-item-${element.kind} ${frameClassName} ${
+                    element.cardRatioMode === "fit-photo" ? "canvas-item-fit-photo" : ""
+                  }`
               : active
                 ? `canvas-item active canvas-item-${element.kind}`
                 : `canvas-item canvas-item-${element.kind}`;
