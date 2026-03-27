@@ -17,18 +17,20 @@ export interface EditorAsset {
   name: string;
   tone: string;
   badge: string;
+  previewUrl?: string;
 }
 
 export interface CanvasElement {
   id: string;
   assetId: string;
   name: string;
-  kind: "image" | "text";
+  kind: "image" | "text" | "decoration";
   content: string;
   rotation: number;
   zIndex: number;
   frame: string;
   filterPreset: string;
+  brightness: number;
 }
 
 export const editorTemplates: EditorTemplate[] = [
@@ -79,7 +81,8 @@ export const initialCanvasElements: CanvasElement[] = [
     rotation: -8,
     zIndex: 1,
     frame: "经典白拍立得",
-    filterPreset: "暖调胶片"
+    filterPreset: "暖调胶片",
+    brightness: 0
   },
   {
     id: "element-2",
@@ -90,7 +93,8 @@ export const initialCanvasElements: CanvasElement[] = [
     rotation: 6,
     zIndex: 2,
     frame: "宽白边",
-    filterPreset: "柔和褪色"
+    filterPreset: "柔和褪色",
+    brightness: 6
   },
   {
     id: "element-3",
@@ -101,7 +105,8 @@ export const initialCanvasElements: CanvasElement[] = [
     rotation: -3,
     zIndex: 3,
     frame: "黑色相框",
-    filterPreset: "冷蓝杂志"
+    filterPreset: "冷蓝杂志",
+    brightness: -4
   }
 ];
 

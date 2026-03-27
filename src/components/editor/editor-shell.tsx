@@ -37,6 +37,7 @@ function clampRotation(rotation: number) {
 }
 
 export function EditorShell({ projectId }: EditorShellProps) {
+  const [assets, setAssets] = useState(editorAssets);
   const [activeTemplateId, setActiveTemplateId] = useState<TemplateId>("polaroid-wall");
   const [elements, setElements] = useState<CanvasElement[]>(initialCanvasElements);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(initialCanvasElements[0]?.id ?? null);
@@ -51,6 +52,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
     if (savedDocument) {
       setActiveTemplateId(savedDocument.activeTemplateId);
       setElements(savedDocument.elements);
+      setAssets(savedDocument.assets.length > 0 ? savedDocument.assets : editorAssets);
       setSelectedElementId(savedDocument.selectedElementId ?? savedDocument.elements[0]?.id ?? null);
       setSaveStatus("已恢复草稿");
     }
@@ -66,7 +68,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
     setSaveStatus("保存中...");
 
     const timeoutId = window.setTimeout(() => {
-      const document = createEditorProjectDocument(activeTemplateId, selectedElementId, elements);
+      const document = createEditorProjectDocument(activeTemplateId, selectedElementId, elements, assets);
       window.localStorage.setItem(getProjectStorageKey(projectId), JSON.stringify(document));
       setSaveStatus("已保存");
     }, 400);
@@ -74,7 +76,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [activeTemplateId, elements, projectId, selectedElementId]);
+  }, [activeTemplateId, assets, elements, projectId, selectedElementId]);
 
   const updateSelectedElement = (updater: (element: CanvasElement) => CanvasElement) => {
     setElements((currentElements) =>
@@ -106,6 +108,8 @@ export function EditorShell({ projectId }: EditorShellProps) {
       zIndex: elements.length + 1,
       frame: activeTemplateId === "vintage-magazine" ? "黑色相框" : "经典白拍立得",
       filterPreset: activeTemplateId === "film-grid" ? "冷蓝杂志" : "暖调胶片"
+      ,
+      brightness: 0
     };
 
     setElements((currentElements) => [...currentElements, nextElement]);
@@ -123,7 +127,27 @@ export function EditorShell({ projectId }: EditorShellProps) {
       rotation: -2,
       zIndex: elements.length + 1,
       frame: "无边框",
-      filterPreset: "无滤镜"
+      filterPreset: "无滤镜",
+      brightness: 0
+    };
+
+    setElements((currentElements) => [...currentElements, nextElement]);
+    setSelectedElementId(elementId);
+  };
+
+  const handleAddDecoration = () => {
+    const elementId = `element-${crypto.randomUUID()}`;
+    const nextElement: CanvasElement = {
+      id: elementId,
+      assetId: "decoration-tape",
+      name: "米白纸胶带",
+      kind: "decoration",
+      content: "米白纸胶带",
+      rotation: -6,
+      zIndex: elements.length + 1,
+      frame: "装饰层",
+      filterPreset: "无滤镜",
+      brightness: 0
     };
 
     setElements((currentElements) => [...currentElements, nextElement]);
@@ -173,6 +197,41 @@ export function EditorShell({ projectId }: EditorShellProps) {
     }));
   };
 
+  const handleBrightnessChange = (brightness: number) => {
+    updateSelectedElement((element) => ({
+      ...element,
+      brightness
+    }));
+  };
+
+  const handleDeleteSelected = () => {
+    if (!selectedElementId) {
+      return;
+    }
+
+    setElements((currentElements) => {
+      const nextElements = currentElements.filter((element) => element.id !== selectedElementId);
+      setSelectedElementId(nextElements[0]?.id ?? null);
+      return nextElements;
+    });
+  };
+
+  const handleUploadFiles = (files: FileList | null) => {
+    if (!files || files.length === 0) {
+      return;
+    }
+
+    const nextAssets = Array.from(files).map((file) => ({
+      id: `asset-${crypto.randomUUID()}`,
+      name: file.name.replace(/\.[^.]+$/, ""),
+      tone: "用户素材",
+      badge: "本地上传",
+      previewUrl: URL.createObjectURL(file)
+    }));
+
+    setAssets((currentAssets) => [...nextAssets, ...currentAssets]);
+  };
+
   return (
     <div className="editor-page">
       <Toolbar
@@ -180,6 +239,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
         canvasLabel={editorProject.canvasLabel}
         saveStatus={saveStatus}
         onAddText={handleAddText}
+        onAddDecoration={handleAddDecoration}
       />
       <div className="editor-layout">
         <div className="editor-left-column">
@@ -188,7 +248,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
             activeTemplateId={activeTemplateId}
             onSelect={setActiveTemplateId}
           />
-          <AssetSidebar assets={editorAssets} onAddAsset={handleAddAsset} />
+          <AssetSidebar assets={assets} onAddAsset={handleAddAsset} onUploadFiles={handleUploadFiles} />
         </div>
         <CanvasStage
           template={activeTemplate}
@@ -206,6 +266,8 @@ export function EditorShell({ projectId }: EditorShellProps) {
           onApplyFrame={handleApplyFrame}
           onApplyFilter={handleApplyFilter}
           onTextChange={handleTextChange}
+          onBrightnessChange={handleBrightnessChange}
+          onDeleteSelected={handleDeleteSelected}
         />
       </div>
     </div>

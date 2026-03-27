@@ -1,9 +1,10 @@
-import type { CanvasElement, TemplateId } from "@/src/lib/editor/demo-editor-data";
+import type { CanvasElement, EditorAsset, TemplateId } from "@/src/lib/editor/demo-editor-data";
 
 export interface EditorProjectDocument {
   activeTemplateId: TemplateId;
   selectedElementId: string | null;
   elements: CanvasElement[];
+  assets: EditorAsset[];
 }
 
 export function getProjectStorageKey(projectId: string) {
@@ -13,12 +14,14 @@ export function getProjectStorageKey(projectId: string) {
 export function createEditorProjectDocument(
   activeTemplateId: TemplateId,
   selectedElementId: string | null,
-  elements: CanvasElement[]
+  elements: CanvasElement[],
+  assets: EditorAsset[]
 ): EditorProjectDocument {
   return {
     activeTemplateId,
     selectedElementId,
-    elements
+    elements,
+    assets
   };
 }
 
@@ -37,7 +40,8 @@ export function parseEditorProjectDocument(rawValue: string | null): EditorProje
     return {
       activeTemplateId: parsed.activeTemplateId,
       selectedElementId: parsed.selectedElementId ?? parsed.elements[0]?.id ?? null,
-      elements: parsed.elements
+      elements: parsed.elements,
+      assets: Array.isArray(parsed.assets) ? parsed.assets : []
     };
   } catch {
     return null;

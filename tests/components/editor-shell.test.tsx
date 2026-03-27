@@ -7,6 +7,10 @@ import { EditorShell } from "@/src/components/editor/editor-shell";
 beforeEach(() => {
   window.localStorage.clear();
   vi.useRealTimers();
+  vi.stubGlobal("URL", {
+    createObjectURL: vi.fn(() => "blob:preview"),
+    revokeObjectURL: vi.fn()
+  });
 });
 
 describe("EditorShell", () => {
@@ -116,6 +120,7 @@ describe("EditorShell", () => {
 
     expect(parsedDocument.activeTemplateId).toBe("vintage-magazine");
     expect(parsedDocument.elements.at(-1)?.content).toBe("已保存文案");
+    expect(Array.isArray(parsedDocument.assets)).toBe(true);
   });
 
   it("restores a saved project document from localStorage on mount", () => {
@@ -124,6 +129,7 @@ describe("EditorShell", () => {
       JSON.stringify({
         activeTemplateId: "vintage-magazine",
         selectedElementId: "element-text-1",
+        assets: [],
         elements: [
           {
             id: "element-1",
@@ -145,7 +151,8 @@ describe("EditorShell", () => {
             rotation: 0,
             zIndex: 2,
             frame: "无边框",
-            filterPreset: "无滤镜"
+            filterPreset: "无滤镜",
+            brightness: 0
           }
         ]
       })
@@ -156,5 +163,52 @@ describe("EditorShell", () => {
     expect(screen.getByLabelText("当前模板")).toHaveTextContent("复古杂志拼贴");
     expect(screen.getByLabelText("当前选中元素")).toHaveTextContent("回到现场");
     expect(screen.getByRole("button", { name: "画布元素 回到现场" })).toBeInTheDocument();
+  });
+
+  it("updates image adjustment sliders for the selected image", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    await user.clear(screen.getByLabelText("亮度"));
+    await user.type(screen.getByLabelText("亮度"), "18");
+
+    expect(screen.getByLabelText("当前亮度")).toHaveTextContent("18");
+  });
+
+  it("adds a decoration element to the canvas and selects it", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    await user.click(screen.getByRole("button", { name: "添加胶带装饰" }));
+
+    expect(screen.getByLabelText("当前选中元素")).toHaveTextContent("米白纸胶带");
+    expect(screen.getByRole("button", { name: "画布元素 米白纸胶带" })).toBeInTheDocument();
+  });
+
+  it("removes the selected element from the canvas", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    await user.click(screen.getByRole("button", { name: "删除当前元素" }));
+
+    expect(screen.getByLabelText("元素计数")).toHaveTextContent("2");
+    expect(screen.queryByRole("button", { name: "画布元素 露台咖啡" })).not.toBeInTheDocument();
+  });
+
+  it("adds a locally uploaded file into the asset list", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    const input = screen.getByLabelText("上传本地图片");
+    const file = new File(["demo"], "旅行底片.png", { type: "image/png" });
+
+    await user.upload(input, file);
+
+    expect(screen.getByText("旅行底片")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "把 旅行底片 加入画布" })).toBeInTheDocument();
   });
 });

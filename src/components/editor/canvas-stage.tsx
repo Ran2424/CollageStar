@@ -35,9 +35,10 @@ export function CanvasStage({
             <button
               key={element.id}
               type="button"
-              className={active ? "canvas-item active" : "canvas-item"}
+              className={active ? `canvas-item active canvas-item-${element.kind}` : `canvas-item canvas-item-${element.kind}`}
               style={{
-                transform: `rotate(${element.rotation}deg) translateY(${index % 2 === 0 ? "0px" : "16px"})`
+                transform: `rotate(${element.rotation}deg) translateY(${index % 2 === 0 ? "0px" : "16px"})`,
+                filter: element.kind === "image" ? `brightness(${100 + element.brightness}%)` : undefined
               }}
               onClick={() => onSelectElement(element.id)}
               aria-pressed={active}

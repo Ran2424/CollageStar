@@ -3,9 +3,10 @@ import type { EditorAsset } from "@/src/lib/editor/demo-editor-data";
 interface AssetSidebarProps {
   assets: EditorAsset[];
   onAddAsset: (assetId: string) => void;
+  onUploadFiles: (files: FileList | null) => void;
 }
 
-export function AssetSidebar({ assets, onAddAsset }: AssetSidebarProps) {
+export function AssetSidebar({ assets, onAddAsset, onUploadFiles }: AssetSidebarProps) {
   return (
     <section className="editor-panel" aria-label="素材面板">
       <div className="panel-header">
@@ -13,14 +14,25 @@ export function AssetSidebar({ assets, onAddAsset }: AssetSidebarProps) {
           <p className="panel-kicker">Assets</p>
           <h2>素材池</h2>
         </div>
-        <button type="button" className="ghost-button">
+        <label className="ghost-button upload-label">
           上传图片
-        </button>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="visually-hidden"
+            aria-label="上传本地图片"
+            onChange={(event) => onUploadFiles(event.currentTarget.files)}
+          />
+        </label>
       </div>
       <div className="asset-list">
         {assets.map((asset) => (
           <article key={asset.id} className="asset-card">
-            <div className="asset-preview" />
+            <div
+              className="asset-preview"
+              style={asset.previewUrl ? { backgroundImage: `url(${asset.previewUrl})`, backgroundSize: "cover" } : undefined}
+            />
             <div className="asset-copy">
               <strong>{asset.name}</strong>
               <span>{asset.tone}</span>

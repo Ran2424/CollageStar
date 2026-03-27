@@ -11,6 +11,8 @@ interface InspectorPanelProps {
   onApplyFrame: (frame: string) => void;
   onApplyFilter: (filterPreset: string) => void;
   onTextChange: (value: string) => void;
+  onBrightnessChange: (value: number) => void;
+  onDeleteSelected: () => void;
 }
 
 export function InspectorPanel({
@@ -22,7 +24,9 @@ export function InspectorPanel({
   onSendBackward,
   onApplyFrame,
   onApplyFilter,
-  onTextChange
+  onTextChange,
+  onBrightnessChange,
+  onDeleteSelected
 }: InspectorPanelProps) {
   const filterPresets = ["暖调胶片", "冷蓝杂志", "柔和褪色"];
   const framePresets = ["经典白拍立得", "宽白边", "黑色相框"];
@@ -45,6 +49,15 @@ export function InspectorPanel({
         </span>
         <span aria-label="当前边框样式">{selectedElement?.frame ?? "未设置"}</span>
         <span aria-label="当前滤镜">{selectedElement?.filterPreset ?? "未设置"}</span>
+        <span aria-label="当前亮度">
+          {selectedElement?.kind === "image" ? String(selectedElement.brightness) : "未设置"}
+        </span>
+      </div>
+
+      <div className="inspector-block">
+        <button type="button" className="ghost-button danger-button" onClick={onDeleteSelected} disabled={!selectedElement}>
+          删除当前元素
+        </button>
       </div>
 
       <div className="inspector-block">
@@ -67,6 +80,22 @@ export function InspectorPanel({
           })}
         </div>
       </div>
+
+      {selectedElement?.kind === "image" ? (
+        <div className="inspector-block">
+          <label className="inspector-label" htmlFor="brightness-input">
+            亮度
+          </label>
+          <input
+            id="brightness-input"
+            className="text-input"
+            type="number"
+            aria-label="亮度"
+            value={selectedElement.brightness}
+            onChange={(event) => onBrightnessChange(Number(event.target.value))}
+          />
+        </div>
+      ) : null}
 
       <div className="inspector-block">
         <p className="inspector-label">快速排列</p>
