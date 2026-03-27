@@ -11,6 +11,7 @@ import {
   getProjectStorageKey,
   parseEditorProjectDocument
 } from "@/src/lib/editor/project-document";
+import { findStoredProject } from "@/src/lib/projects/local-projects";
 import {
   editorAssets,
   editorProject,
@@ -38,6 +39,8 @@ function clampRotation(rotation: number) {
 
 export function EditorShell({ projectId }: EditorShellProps) {
   const [assets, setAssets] = useState(editorAssets);
+  const [projectName, setProjectName] = useState(projectId === editorProject.id ? editorProject.name : "拼贴编辑器");
+  const [canvasLabel, setCanvasLabel] = useState(editorProject.canvasLabel);
   const [activeTemplateId, setActiveTemplateId] = useState<TemplateId>("polaroid-wall");
   const [elements, setElements] = useState<CanvasElement[]>(initialCanvasElements);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(initialCanvasElements[0]?.id ?? null);
@@ -47,7 +50,19 @@ export function EditorShell({ projectId }: EditorShellProps) {
   const selectedElement = elements.find((element) => element.id === selectedElementId);
 
   useEffect(() => {
+    const storedProject = findStoredProject(projectId);
     const savedDocument = parseEditorProjectDocument(window.localStorage.getItem(getProjectStorageKey(projectId)));
+
+    if (storedProject) {
+      setProjectName(storedProject.name);
+      setCanvasLabel(
+        storedProject.canvasPreset === "square"
+          ? "1:1 方图"
+          : storedProject.canvasPreset === "story"
+            ? "9:16 竖屏"
+            : "4:5 社媒竖版"
+      );
+    }
 
     if (savedDocument) {
       setActiveTemplateId(savedDocument.activeTemplateId);
@@ -235,8 +250,8 @@ export function EditorShell({ projectId }: EditorShellProps) {
   return (
     <div className="editor-page">
       <Toolbar
-        projectName={projectId === editorProject.id ? editorProject.name : "拼贴编辑器"}
-        canvasLabel={editorProject.canvasLabel}
+        projectName={projectName}
+        canvasLabel={canvasLabel}
         saveStatus={saveStatus}
         onAddText={handleAddText}
         onAddDecoration={handleAddDecoration}

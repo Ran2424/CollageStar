@@ -35,6 +35,28 @@ a {
   padding: 72px 32px 56px;
 }
 
+.project-form-card {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: rgba(255, 250, 244, 0.88);
+  box-shadow: var(--shadow);
+}
+
+.project-form-grid {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.form-field {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+}
+
 .hero {
   max-width: 860px;
   margin: 0 auto 40px;
