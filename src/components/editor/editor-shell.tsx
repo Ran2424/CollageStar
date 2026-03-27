@@ -136,6 +136,8 @@ export function EditorShell({ projectId }: EditorShellProps) {
       filterPreset: activeTemplateId === "film-grid" ? "冷蓝杂志" : "暖调胶片",
       brightness: 0,
       aspectRatio: 210 / 280,
+      cardRatioMode: "fit-photo",
+      cardRatioLabel: "贴合原图",
       textColor: "#2d241d",
       fontSize: 28,
       fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
@@ -163,6 +165,8 @@ export function EditorShell({ projectId }: EditorShellProps) {
       filterPreset: "无滤镜",
       brightness: 0,
       aspectRatio: 220 / 96,
+      cardRatioMode: "fit-photo",
+      cardRatioLabel: "贴合原图",
       textColor: "#2d241d",
       fontSize: 36,
       fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
@@ -190,6 +194,8 @@ export function EditorShell({ projectId }: EditorShellProps) {
       filterPreset: "无滤镜",
       brightness: 0,
       aspectRatio: 180 / 72,
+      cardRatioMode: "fit-photo",
+      cardRatioLabel: "贴合原图",
       textColor: "#2d241d",
       fontSize: 28,
       fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
@@ -249,11 +255,30 @@ export function EditorShell({ projectId }: EditorShellProps) {
     }));
   };
 
-  const handleApplyCardRatio = (aspectRatio: number) => {
+  const handleApplyCardRatio = (aspectRatio: number | null) => {
     updateSelectedElement((element) => ({
       ...element,
-      aspectRatio,
-      height: Math.max(120, Math.round(element.width / aspectRatio))
+      aspectRatio: aspectRatio ?? initialCanvasElements.find((entry) => entry.assetId === element.assetId)?.aspectRatio ?? element.aspectRatio,
+      cardRatioMode: aspectRatio === null ? "fit-photo" : "preset",
+      cardRatioLabel:
+        aspectRatio === null
+          ? "贴合原图"
+          : aspectRatio === 1
+            ? "1:1"
+            : aspectRatio === 3 / 4
+              ? "3:4"
+              : aspectRatio === 4 / 5
+                ? "4:5"
+                : "16:9",
+      height: Math.max(
+        120,
+        Math.round(
+          element.width /
+            (aspectRatio ??
+              initialCanvasElements.find((entry) => entry.assetId === element.assetId)?.aspectRatio ??
+              element.aspectRatio)
+        )
+      )
     }));
   };
 

@@ -36,6 +36,8 @@ export interface CanvasElement {
   filterPreset: string;
   brightness: number;
   aspectRatio: number;
+  cardRatioMode: "fit-photo" | "preset";
+  cardRatioLabel: string;
   textColor: string;
   fontSize: number;
   fontFamily: string;
@@ -124,6 +126,8 @@ export const initialCanvasElements: CanvasElement[] = [
     filterPreset: "暖调胶片",
     brightness: 0,
     aspectRatio: 210 / 280,
+    cardRatioMode: "fit-photo",
+    cardRatioLabel: "贴合原图",
     textColor: "#2d241d",
     fontSize: 28,
     fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
@@ -144,6 +148,8 @@ export const initialCanvasElements: CanvasElement[] = [
     filterPreset: "柔和褪色",
     brightness: 6,
     aspectRatio: 190 / 248,
+    cardRatioMode: "fit-photo",
+    cardRatioLabel: "贴合原图",
     textColor: "#2d241d",
     fontSize: 28,
     fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
@@ -164,6 +170,8 @@ export const initialCanvasElements: CanvasElement[] = [
     filterPreset: "冷蓝杂志",
     brightness: -4,
     aspectRatio: 238 / 188,
+    cardRatioMode: "fit-photo",
+    cardRatioLabel: "贴合原图",
     textColor: "#fffaf5",
     fontSize: 28,
     fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
@@ -210,7 +218,7 @@ const templateImageLayouts: Record<
   ]
 };
 
-export function applyTemplateLayout(templateId: TemplateId, elements: CanvasElement[]) {
+export function applyTemplateLayout(templateId: TemplateId, elements: CanvasElement[]): CanvasElement[] {
   const imageLayout = templateImageLayouts[templateId];
   let imageIndex = 0;
 
@@ -230,7 +238,9 @@ export function applyTemplateLayout(templateId: TemplateId, elements: CanvasElem
       height: layout.height,
       rotation: layout.rotation,
       frame: layout.frame,
-      aspectRatio: layout.width / layout.height
+      aspectRatio: layout.width / layout.height,
+      cardRatioMode: "fit-photo" as const,
+      cardRatioLabel: "贴合原图"
     };
   });
 }

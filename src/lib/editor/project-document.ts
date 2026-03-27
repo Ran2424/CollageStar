@@ -54,6 +54,8 @@ export function parseEditorProjectDocument(rawValue: string | null): EditorProje
             ? element.aspectRatio
             : (typeof element.width === "number" ? element.width : 210) /
               (typeof element.height === "number" ? element.height : 280),
+        cardRatioMode: element.cardRatioMode === "preset" ? "preset" : "fit-photo",
+        cardRatioLabel: typeof element.cardRatioLabel === "string" ? element.cardRatioLabel : "贴合原图",
         textColor: typeof element.textColor === "string" ? element.textColor : "#2d241d",
         fontSize: typeof element.fontSize === "number" ? element.fontSize : 28,
         fontFamily:

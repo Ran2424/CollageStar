@@ -78,6 +78,18 @@ describe("EditorShell", () => {
     expect(screen.getByLabelText("当前卡片比例")).toHaveTextContent("1:1");
   });
 
+  it("restores the card to the photo-fitted ratio", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    await user.click(screen.getByRole("button", { name: "应用卡片比例 1:1" }));
+    await user.click(screen.getByRole("button", { name: "应用卡片比例 贴合原图" }));
+
+    expect(screen.getByLabelText("当前尺寸")).toHaveTextContent("210 × 280");
+    expect(screen.getByLabelText("当前卡片比例")).toHaveTextContent("贴合原图");
+  });
+
   it("updates the selected filter preset from the inspector", async () => {
     const user = userEvent.setup();
 

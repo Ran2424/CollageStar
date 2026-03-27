@@ -9,7 +9,7 @@ interface InspectorPanelProps {
   onBringForward: () => void;
   onSendBackward: () => void;
   onApplyFrame: (frame: string) => void;
-  onApplyCardRatio: (aspectRatio: number) => void;
+  onApplyCardRatio: (aspectRatio: number | null) => void;
   onApplyFilter: (filterPreset: string) => void;
   onTextChange: (value: string) => void;
   onTextColorChange: (value: string) => void;
@@ -40,6 +40,7 @@ export function InspectorPanel({
   const filterPresets = ["暖调胶片", "冷蓝杂志", "柔和褪色"];
   const framePresets = ["经典白拍立得", "宽白边", "黑色相框"];
   const cardRatioPresets = [
+    { label: "贴合原图", value: null },
     { label: "1:1", value: 1 },
     { label: "3:4", value: 3 / 4 },
     { label: "4:5", value: 4 / 5 },
@@ -50,10 +51,6 @@ export function InspectorPanel({
     "\"Georgia\", \"Times New Roman\", serif",
     "\"Futura\", \"PingFang SC\", sans-serif"
   ];
-
-  const currentCardRatioLabel = selectedElement
-    ? `${Math.round(selectedElement.aspectRatio * 100) / 100}:1`
-    : "未设置";
 
   return (
     <aside className="editor-panel inspector-panel" role="complementary">
@@ -83,10 +80,7 @@ export function InspectorPanel({
           {selectedElement ? `${selectedElement.width} × ${selectedElement.height}` : "未设置"}
         </span>
         <span aria-label="当前卡片比例">
-          {selectedElement
-            ? cardRatioPresets.find((preset) => Math.abs(preset.value - selectedElement.aspectRatio) < 0.01)?.label ??
-              currentCardRatioLabel
-            : "未设置"}
+          {selectedElement ? selectedElement.cardRatioLabel : "未设置"}
         </span>
       </div>
 
@@ -174,7 +168,11 @@ export function InspectorPanel({
           <p className="inspector-label">卡片比例</p>
           <div className="preset-stack">
             {cardRatioPresets.map((preset) => {
-              const active = Math.abs(selectedElement.aspectRatio - preset.value) < 0.01;
+              const active =
+                preset.value === null
+                  ? selectedElement.cardRatioMode === "fit-photo"
+                  : selectedElement.cardRatioMode === "preset" &&
+                    Math.abs(selectedElement.aspectRatio - preset.value) < 0.01;
 
               return (
                 <button
