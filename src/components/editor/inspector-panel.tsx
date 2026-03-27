@@ -13,6 +13,7 @@ interface InspectorPanelProps {
   onTextChange: (value: string) => void;
   onBrightnessChange: (value: number) => void;
   onDeleteSelected: () => void;
+  onSelectTemplateFrameSet?: () => void;
 }
 
 export function InspectorPanel({
@@ -51,6 +52,12 @@ export function InspectorPanel({
         <span aria-label="当前滤镜">{selectedElement?.filterPreset ?? "未设置"}</span>
         <span aria-label="当前亮度">
           {selectedElement?.kind === "image" ? String(selectedElement.brightness) : "未设置"}
+        </span>
+        <span aria-label="当前坐标">
+          {selectedElement ? `${selectedElement.x}, ${selectedElement.y}` : "未设置"}
+        </span>
+        <span aria-label="当前尺寸">
+          {selectedElement ? `${selectedElement.width} × ${selectedElement.height}` : "未设置"}
         </span>
       </div>
 

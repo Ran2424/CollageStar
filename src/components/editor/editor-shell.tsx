@@ -13,6 +13,7 @@ import {
 } from "@/src/lib/editor/project-document";
 import { findStoredProject } from "@/src/lib/projects/local-projects";
 import {
+  applyTemplateLayout,
   editorAssets,
   editorProject,
   editorTemplates,
@@ -105,6 +106,12 @@ export function EditorShell({ projectId }: EditorShellProps) {
     );
   };
 
+  const updateElementById = (elementId: string, updater: (element: CanvasElement) => CanvasElement) => {
+    setElements((currentElements) =>
+      currentElements.map((element) => (element.id === elementId ? updater(element) : element))
+    );
+  };
+
   const handleAddAsset = (assetId: string) => {
     const asset = editorAssets.find((entry) => entry.id === assetId);
 
@@ -119,6 +126,10 @@ export function EditorShell({ projectId }: EditorShellProps) {
       name: asset.name,
       kind: "image",
       content: asset.name,
+      x: 112,
+      y: 120,
+      width: 210,
+      height: 280,
       rotation: 4,
       zIndex: elements.length + 1,
       frame: activeTemplateId === "vintage-magazine" ? "黑色相框" : "经典白拍立得",
@@ -139,6 +150,10 @@ export function EditorShell({ projectId }: EditorShellProps) {
       name: "新文字",
       kind: "text",
       content: "新文字",
+      x: 116,
+      y: 120,
+      width: 220,
+      height: 96,
       rotation: -2,
       zIndex: elements.length + 1,
       frame: "无边框",
@@ -158,6 +173,10 @@ export function EditorShell({ projectId }: EditorShellProps) {
       name: "米白纸胶带",
       kind: "decoration",
       content: "米白纸胶带",
+      x: 242,
+      y: 80,
+      width: 180,
+      height: 72,
       rotation: -6,
       zIndex: elements.length + 1,
       frame: "装饰层",
@@ -247,6 +266,22 @@ export function EditorShell({ projectId }: EditorShellProps) {
     setAssets((currentAssets) => [...nextAssets, ...currentAssets]);
   };
 
+  const handleTransformElement = (
+    elementId: string,
+    nextValues: Partial<Pick<CanvasElement, "x" | "y" | "width" | "height">>
+  ) => {
+    updateElementById(elementId, (element) => ({
+      ...element,
+      ...nextValues
+    }));
+    setSelectedElementId(elementId);
+  };
+
+  const handleSelectTemplate = (templateId: TemplateId) => {
+    setActiveTemplateId(templateId);
+    setElements((currentElements) => applyTemplateLayout(templateId, currentElements));
+  };
+
   return (
     <div className="editor-page">
       <Toolbar
@@ -261,7 +296,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
           <TemplatePicker
             templates={editorTemplates}
             activeTemplateId={activeTemplateId}
-            onSelect={setActiveTemplateId}
+            onSelect={handleSelectTemplate}
           />
           <AssetSidebar assets={assets} onAddAsset={handleAddAsset} onUploadFiles={handleUploadFiles} />
         </div>
@@ -270,6 +305,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
           elements={elements}
           selectedElementId={selectedElementId}
           onSelectElement={setSelectedElementId}
+          onTransformElement={handleTransformElement}
         />
         <InspectorPanel
           template={activeTemplate}

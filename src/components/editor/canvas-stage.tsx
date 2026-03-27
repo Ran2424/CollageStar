@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import type { CanvasElement, EditorTemplate } from "@/src/lib/editor/demo-editor-data";
 
 interface CanvasStageProps {
@@ -5,15 +8,94 @@ interface CanvasStageProps {
   elements: CanvasElement[];
   selectedElementId: string | null;
   onSelectElement: (elementId: string) => void;
+  onTransformElement: (
+    elementId: string,
+    nextValues: Partial<Pick<CanvasElement, "x" | "y" | "width" | "height">>
+  ) => void;
+}
+
+type DragInteraction =
+  | {
+      mode: "move";
+      elementId: string;
+      startX: number;
+      startY: number;
+      originX: number;
+      originY: number;
+    }
+  | {
+      mode: "resize";
+      elementId: string;
+      startX: number;
+      startY: number;
+      originWidth: number;
+      originHeight: number;
+    };
+
+function getFrameClassName(frame: string) {
+  if (frame === "黑色相框") {
+    return "frame-black-frame";
+  }
+
+  if (frame === "宽白边") {
+    return "frame-wide-white";
+  }
+
+  if (frame === "经典白拍立得") {
+    return "frame-polaroid";
+  }
+
+  if (frame === "无边框") {
+    return "frame-borderless";
+  }
+
+  return "frame-generic";
 }
 
 export function CanvasStage({
   template,
   elements,
   selectedElementId,
-  onSelectElement
+  onSelectElement,
+  onTransformElement
 }: CanvasStageProps) {
   const orderedElements = [...elements].sort((left, right) => left.zIndex - right.zIndex);
+  const interactionRef = useRef<DragInteraction | null>(null);
+
+  useEffect(() => {
+    const handleMouseMove = (event: MouseEvent) => {
+      const interaction = interactionRef.current;
+
+      if (!interaction) {
+        return;
+      }
+
+      if (interaction.mode === "move") {
+        onTransformElement(interaction.elementId, {
+          x: Math.max(12, interaction.originX + (event.clientX - interaction.startX)),
+          y: Math.max(12, interaction.originY + (event.clientY - interaction.startY))
+        });
+        return;
+      }
+
+      onTransformElement(interaction.elementId, {
+        width: Math.max(120, interaction.originWidth + (event.clientX - interaction.startX)),
+        height: Math.max(120, interaction.originHeight + (event.clientY - interaction.startY))
+      });
+    };
+
+    const handleMouseUp = () => {
+      interactionRef.current = null;
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [onTransformElement]);
 
   return (
     <main className="editor-canvas-shell">
@@ -28,26 +110,62 @@ export function CanvasStage({
         </div>
       </div>
       <div className="editor-canvas" data-template={template.id}>
-        {orderedElements.map((element, index) => {
+        {orderedElements.map((element) => {
           const active = element.id === selectedElementId;
+          const frameClassName = getFrameClassName(element.frame);
 
           return (
-            <button
+            <div
               key={element.id}
-              type="button"
-              className={active ? `canvas-item active canvas-item-${element.kind}` : `canvas-item canvas-item-${element.kind}`}
+              role="button"
+              tabIndex={0}
+              className={
+                active
+                  ? `canvas-item active canvas-item-${element.kind} ${frameClassName}`
+                  : `canvas-item canvas-item-${element.kind} ${frameClassName}`
+              }
               style={{
-                transform: `rotate(${element.rotation}deg) translateY(${index % 2 === 0 ? "0px" : "16px"})`,
+                left: `${element.x}px`,
+                top: `${element.y}px`,
+                width: `${element.width}px`,
+                height: `${element.height}px`,
+                transform: `rotate(${element.rotation}deg)`,
                 filter: element.kind === "image" ? `brightness(${100 + element.brightness}%)` : undefined
               }}
-              onClick={() => onSelectElement(element.id)}
+              onMouseDown={(event) => {
+                interactionRef.current = {
+                  mode: "move",
+                  elementId: element.id,
+                  startX: event.clientX,
+                  startY: event.clientY,
+                  originX: element.x,
+                  originY: element.y
+                };
+                onSelectElement(element.id);
+              }}
               aria-pressed={active}
               aria-label={`画布元素 ${element.content}`}
             >
               <span className="canvas-item-frame">{element.kind === "text" ? "文字层" : element.frame}</span>
               <strong>{element.content}</strong>
               <span>{element.rotation}°</span>
-            </button>
+              <button
+                type="button"
+                className="resize-handle"
+                aria-label={`调整大小 ${element.content}`}
+                onMouseDown={(event) => {
+                  event.stopPropagation();
+                  interactionRef.current = {
+                    mode: "resize",
+                    elementId: element.id,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    originWidth: element.width,
+                    originHeight: element.height
+                  };
+                }}
+              />
+            </div>
           );
         })}
       </div>

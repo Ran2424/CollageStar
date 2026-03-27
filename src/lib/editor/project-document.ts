@@ -40,7 +40,16 @@ export function parseEditorProjectDocument(rawValue: string | null): EditorProje
     return {
       activeTemplateId: parsed.activeTemplateId,
       selectedElementId: parsed.selectedElementId ?? parsed.elements[0]?.id ?? null,
-      elements: parsed.elements,
+      elements: parsed.elements.map((element, index) => ({
+        ...element,
+        kind: element.kind ?? "image",
+        content: element.content ?? element.name ?? `元素 ${index + 1}`,
+        x: typeof element.x === "number" ? element.x : 72 + index * 24,
+        y: typeof element.y === "number" ? element.y : 72 + index * 24,
+        width: typeof element.width === "number" ? element.width : 210,
+        height: typeof element.height === "number" ? element.height : 280,
+        brightness: typeof element.brightness === "number" ? element.brightness : 0
+      })),
       assets: Array.isArray(parsed.assets) ? parsed.assets : []
     };
   } catch {

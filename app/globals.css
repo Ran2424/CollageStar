@@ -400,9 +400,7 @@ a {
 }
 
 .editor-canvas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  position: relative;
   min-height: 640px;
   margin-top: 20px;
   padding: 28px;
@@ -419,10 +417,10 @@ a {
 }
 
 .canvas-item {
+  position: absolute;
   display: grid;
   align-content: end;
   justify-items: start;
-  min-height: 220px;
   padding: 18px;
   border-radius: 8px 8px 26px 26px;
   background:
@@ -431,6 +429,7 @@ a {
   box-shadow: 0 18px 40px rgba(58, 39, 28, 0.15);
   text-align: left;
   cursor: pointer;
+  user-select: none;
 }
 
 .canvas-item.active {
@@ -443,9 +442,37 @@ a {
 }
 
 .canvas-item-decoration {
-  min-height: 140px;
+  min-height: 72px;
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(255, 244, 212, 0.96), rgba(232, 213, 179, 0.92));
+}
+
+.frame-polaroid {
+  border: 14px solid #fffaf5;
+  border-bottom-width: 44px;
+  border-radius: 10px 10px 24px 24px;
+}
+
+.frame-wide-white {
+  border: 18px solid #fffdf9;
+  border-radius: 18px;
+}
+
+.frame-black-frame {
+  border: 12px solid #222126;
+  color: #fffaf5;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 46%),
+    linear-gradient(180deg, #454246 0%, #2f2c31 100%);
+}
+
+.frame-borderless {
+  border: none;
+  box-shadow: 0 16px 34px rgba(58, 39, 28, 0.12);
+}
+
+.frame-generic {
+  border: 10px solid rgba(255, 255, 255, 0.85);
 }
 
 .canvas-item-frame {
@@ -483,6 +510,19 @@ a {
   gap: 10px;
 }
 
+.resize-handle {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--accent);
+  box-shadow: 0 6px 12px rgba(80, 44, 20, 0.2);
+  cursor: nwse-resize;
+}
+
 .text-input {
   width: 100%;
   padding: 12px 14px;
@@ -517,7 +557,6 @@ a {
   }
 
   .editor-canvas {
-    grid-template-columns: 1fr;
     padding: 18px;
   }
 }

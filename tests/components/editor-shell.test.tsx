@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EditorShell } from "@/src/components/editor/editor-shell";
@@ -32,6 +32,7 @@ describe("EditorShell", () => {
     await user.click(screen.getByRole("button", { name: "切换到模板 复古杂志拼贴" }));
 
     expect(screen.getByLabelText("当前模板")).toHaveTextContent("复古杂志拼贴");
+    expect(screen.getByLabelText("当前坐标")).toHaveTextContent("84, 56");
   });
 
   it("adds an asset to the canvas and focuses it in the inspector", async () => {
@@ -63,6 +64,7 @@ describe("EditorShell", () => {
     await user.click(screen.getByRole("button", { name: "应用边框 黑色相框" }));
 
     expect(screen.getByLabelText("当前边框样式")).toHaveTextContent("黑色相框");
+    expect(screen.getByRole("button", { name: "画布元素 露台咖啡" })).toHaveClass("frame-black-frame");
   });
 
   it("updates the selected filter preset from the inspector", async () => {
@@ -137,6 +139,10 @@ describe("EditorShell", () => {
             name: "露台咖啡",
             kind: "image",
             content: "露台咖啡",
+            x: 56,
+            y: 48,
+            width: 210,
+            height: 280,
             rotation: -8,
             zIndex: 1,
             frame: "经典白拍立得",
@@ -148,6 +154,10 @@ describe("EditorShell", () => {
             name: "回到现场",
             kind: "text",
             content: "回到现场",
+            x: 200,
+            y: 140,
+            width: 220,
+            height: 96,
             rotation: 0,
             zIndex: 2,
             frame: "无边框",
@@ -210,5 +220,29 @@ describe("EditorShell", () => {
 
     expect(screen.getByText("旅行底片")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "把 旅行底片 加入画布" })).toBeInTheDocument();
+  });
+
+  it("moves a selected element by dragging on the canvas", () => {
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    const canvasItem = screen.getByRole("button", { name: "画布元素 露台咖啡" });
+
+    fireEvent.mouseDown(canvasItem, { clientX: 40, clientY: 40 });
+    fireEvent.mouseMove(window, { clientX: 90, clientY: 100 });
+    fireEvent.mouseUp(window);
+
+    expect(screen.getByLabelText("当前坐标")).toHaveTextContent("106, 108");
+  });
+
+  it("resizes a selected image element from the resize handle", () => {
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    const resizeHandle = screen.getByLabelText("调整大小 露台咖啡");
+
+    fireEvent.mouseDown(resizeHandle, { clientX: 0, clientY: 0 });
+    fireEvent.mouseMove(window, { clientX: 40, clientY: 20 });
+    fireEvent.mouseUp(window);
+
+    expect(screen.getByLabelText("当前尺寸")).toHaveTextContent("250 × 300");
   });
 });
