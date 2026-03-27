@@ -134,7 +134,11 @@ export function EditorShell({ projectId }: EditorShellProps) {
       zIndex: elements.length + 1,
       frame: activeTemplateId === "vintage-magazine" ? "黑色相框" : "经典白拍立得",
       filterPreset: activeTemplateId === "film-grid" ? "冷蓝杂志" : "暖调胶片",
-      brightness: 0
+      brightness: 0,
+      aspectRatio: 210 / 280,
+      textColor: "#2d241d",
+      fontSize: 28,
+      fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
     };
 
     setElements((currentElements) => [...currentElements, nextElement]);
@@ -157,7 +161,11 @@ export function EditorShell({ projectId }: EditorShellProps) {
       zIndex: elements.length + 1,
       frame: "无边框",
       filterPreset: "无滤镜",
-      brightness: 0
+      brightness: 0,
+      aspectRatio: 220 / 96,
+      textColor: "#2d241d",
+      fontSize: 36,
+      fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
     };
 
     setElements((currentElements) => [...currentElements, nextElement]);
@@ -180,7 +188,11 @@ export function EditorShell({ projectId }: EditorShellProps) {
       zIndex: elements.length + 1,
       frame: "装饰层",
       filterPreset: "无滤镜",
-      brightness: 0
+      brightness: 0,
+      aspectRatio: 180 / 72,
+      textColor: "#2d241d",
+      fontSize: 28,
+      fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
     };
 
     setElements((currentElements) => [...currentElements, nextElement]);
@@ -234,6 +246,27 @@ export function EditorShell({ projectId }: EditorShellProps) {
     updateSelectedElement((element) => ({
       ...element,
       brightness
+    }));
+  };
+
+  const handleTextColorChange = (textColor: string) => {
+    updateSelectedElement((element) => ({
+      ...element,
+      textColor
+    }));
+  };
+
+  const handleFontSizeChange = (fontSize: number) => {
+    updateSelectedElement((element) => ({
+      ...element,
+      fontSize
+    }));
+  };
+
+  const handleFontFamilyChange = (fontFamily: string) => {
+    updateSelectedElement((element) => ({
+      ...element,
+      fontFamily
     }));
   };
 
@@ -317,6 +350,9 @@ export function EditorShell({ projectId }: EditorShellProps) {
           onApplyFrame={handleApplyFrame}
           onApplyFilter={handleApplyFilter}
           onTextChange={handleTextChange}
+          onTextColorChange={handleTextColorChange}
+          onFontSizeChange={handleFontSizeChange}
+          onFontFamilyChange={handleFontFamilyChange}
           onBrightnessChange={handleBrightnessChange}
           onDeleteSelected={handleDeleteSelected}
         />

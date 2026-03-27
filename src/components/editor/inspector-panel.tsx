@@ -11,6 +11,9 @@ interface InspectorPanelProps {
   onApplyFrame: (frame: string) => void;
   onApplyFilter: (filterPreset: string) => void;
   onTextChange: (value: string) => void;
+  onTextColorChange: (value: string) => void;
+  onFontSizeChange: (value: number) => void;
+  onFontFamilyChange: (value: string) => void;
   onBrightnessChange: (value: number) => void;
   onDeleteSelected: () => void;
   onSelectTemplateFrameSet?: () => void;
@@ -26,11 +29,19 @@ export function InspectorPanel({
   onApplyFrame,
   onApplyFilter,
   onTextChange,
+  onTextColorChange,
+  onFontSizeChange,
+  onFontFamilyChange,
   onBrightnessChange,
   onDeleteSelected
 }: InspectorPanelProps) {
   const filterPresets = ["暖调胶片", "冷蓝杂志", "柔和褪色"];
   const framePresets = ["经典白拍立得", "宽白边", "黑色相框"];
+  const fontFamilyPresets = [
+    "\"Avenir Next\", \"PingFang SC\", sans-serif",
+    "\"Georgia\", \"Times New Roman\", serif",
+    "\"Futura\", \"PingFang SC\", sans-serif"
+  ];
 
   return (
     <aside className="editor-panel inspector-panel" role="complementary">
@@ -67,26 +78,28 @@ export function InspectorPanel({
         </button>
       </div>
 
-      <div className="inspector-block">
-        <p className="inspector-label">滤镜建议</p>
-        <div className="preset-stack">
-          {filterPresets.map((filterPreset) => {
-            const active = selectedElement?.filterPreset === filterPreset;
+      {selectedElement?.kind === "image" ? (
+        <div className="inspector-block">
+          <p className="inspector-label">滤镜建议</p>
+          <div className="preset-stack">
+            {filterPresets.map((filterPreset) => {
+              const active = selectedElement.filterPreset === filterPreset;
 
-            return (
-              <button
-                key={filterPreset}
-                type="button"
-                className={active ? "preset-chip active" : "preset-chip"}
-                onClick={() => onApplyFilter(filterPreset)}
-                aria-label={`应用滤镜 ${filterPreset}`}
-              >
-                {filterPreset}
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={filterPreset}
+                  type="button"
+                  className={active ? "preset-chip active" : "preset-chip"}
+                  onClick={() => onApplyFilter(filterPreset)}
+                  aria-label={`应用滤镜 ${filterPreset}`}
+                >
+                  {filterPreset}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {selectedElement?.kind === "image" ? (
         <div className="inspector-block">
@@ -115,26 +128,28 @@ export function InspectorPanel({
         />
       </div>
 
-      <div className="inspector-block">
-        <p className="inspector-label">边框样式</p>
-        <div className="preset-stack">
-          {framePresets.map((framePreset) => {
-            const active = selectedElement?.frame === framePreset;
+      {selectedElement?.kind === "image" ? (
+        <div className="inspector-block">
+          <p className="inspector-label">边框样式</p>
+          <div className="preset-stack">
+            {framePresets.map((framePreset) => {
+              const active = selectedElement.frame === framePreset;
 
-            return (
-              <button
-                key={framePreset}
-                type="button"
-                className={active ? "preset-chip active" : "preset-chip"}
-                onClick={() => onApplyFrame(framePreset)}
-                aria-label={`应用边框 ${framePreset}`}
-              >
-                {framePreset}
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={framePreset}
+                  type="button"
+                  className={active ? "preset-chip active" : "preset-chip"}
+                  onClick={() => onApplyFrame(framePreset)}
+                  aria-label={`应用边框 ${framePreset}`}
+                >
+                  {framePreset}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {selectedElement?.kind === "text" ? (
         <div className="inspector-block">
@@ -148,6 +163,43 @@ export function InspectorPanel({
             value={selectedElement.content}
             onChange={(event) => onTextChange(event.target.value)}
           />
+          <label className="inspector-label" htmlFor="text-color-input">
+            文字颜色
+          </label>
+          <input
+            id="text-color-input"
+            className="text-input"
+            aria-label="文字颜色"
+            value={selectedElement.textColor}
+            onChange={(event) => onTextColorChange(event.target.value)}
+          />
+          <label className="inspector-label" htmlFor="font-size-input">
+            字号
+          </label>
+          <input
+            id="font-size-input"
+            className="text-input"
+            type="number"
+            aria-label="字号"
+            value={selectedElement.fontSize}
+            onChange={(event) => onFontSizeChange(Number(event.target.value))}
+          />
+          <label className="inspector-label" htmlFor="font-family-input">
+            字体
+          </label>
+          <select
+            id="font-family-input"
+            className="text-input"
+            aria-label="字体"
+            value={selectedElement.fontFamily}
+            onChange={(event) => onFontFamilyChange(event.target.value)}
+          >
+            {fontFamilyPresets.map((fontFamily) => (
+              <option key={fontFamily} value={fontFamily}>
+                {fontFamily.includes("Georgia") ? "杂志衬线" : fontFamily.includes("Futura") ? "海报无衬线" : "默认手账体"}
+              </option>
+            ))}
+          </select>
         </div>
       ) : null}
     </aside>

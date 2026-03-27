@@ -31,6 +31,8 @@ type DragInteraction =
       startY: number;
       originWidth: number;
       originHeight: number;
+      aspectRatio: number;
+      lockAspectRatio: boolean;
     };
 
 function getFrameClassName(frame: string) {
@@ -81,6 +83,16 @@ export function CanvasStage({
         return;
       }
 
+      if (interaction.lockAspectRatio) {
+        const nextWidth = Math.max(120, interaction.originWidth + (event.clientX - interaction.startX));
+
+        onTransformElement(interaction.elementId, {
+          width: nextWidth,
+          height: Math.max(120, Math.round(nextWidth / interaction.aspectRatio))
+        });
+        return;
+      }
+
       onTransformElement(interaction.elementId, {
         width: Math.max(120, interaction.originWidth + (event.clientX - interaction.startX)),
         height: Math.max(120, interaction.originHeight + (event.clientY - interaction.startY))
@@ -121,25 +133,36 @@ export function CanvasStage({
             element.kind === "image" && asset?.previewUrl
               ? { backgroundImage: `url(${asset.previewUrl})` }
               : undefined;
+          const className =
+            element.kind === "image"
+              ? active
+                ? `canvas-item active canvas-item-${element.kind} ${frameClassName}`
+                : `canvas-item canvas-item-${element.kind} ${frameClassName}`
+              : active
+                ? `canvas-item active canvas-item-${element.kind}`
+                : `canvas-item canvas-item-${element.kind}`;
+          const elementStyle = {
+            left: `${element.x}px`,
+            top: `${element.y}px`,
+            width: `${element.width}px`,
+            height: `${element.height}px`,
+            transform: `rotate(${element.rotation}deg)`,
+            filter: element.kind === "image" ? `brightness(${100 + element.brightness}%)` : undefined,
+            color: element.kind === "text" ? element.textColor : undefined,
+            fontSize: element.kind === "text" ? `${element.fontSize}px` : undefined,
+            fontFamily: element.kind === "text" ? element.fontFamily : undefined,
+            background: element.kind === "text" ? "transparent" : undefined,
+            boxShadow: element.kind === "text" ? "none" : undefined,
+            border: element.kind === "text" ? "none" : undefined
+          } as const;
 
           return (
             <div
               key={element.id}
               role="button"
               tabIndex={0}
-              className={
-                active
-                  ? `canvas-item active canvas-item-${element.kind} ${frameClassName}`
-                  : `canvas-item canvas-item-${element.kind} ${frameClassName}`
-              }
-              style={{
-                left: `${element.x}px`,
-                top: `${element.y}px`,
-                width: `${element.width}px`,
-                height: `${element.height}px`,
-                transform: `rotate(${element.rotation}deg)`,
-                filter: element.kind === "image" ? `brightness(${100 + element.brightness}%)` : undefined
-              }}
+              className={className}
+              style={elementStyle}
               onMouseDown={(event) => {
                 interactionRef.current = {
                   mode: "move",
@@ -161,9 +184,8 @@ export function CanvasStage({
                   style={photoPreviewStyle}
                 />
               ) : null}
-              <span className="canvas-item-frame">{element.kind === "text" ? "文字层" : element.frame}</span>
-              <strong>{element.content}</strong>
-              <span>{element.rotation}°</span>
+              {element.kind === "text" ? <span className="canvas-text-content">{element.content}</span> : null}
+              {element.kind === "decoration" ? <span className="canvas-decoration-label">{element.content}</span> : null}
               <button
                 type="button"
                 className="resize-handle"
@@ -176,7 +198,9 @@ export function CanvasStage({
                     startX: event.clientX,
                     startY: event.clientY,
                     originWidth: element.width,
-                    originHeight: element.height
+                    originHeight: element.height,
+                    aspectRatio: element.aspectRatio,
+                    lockAspectRatio: element.kind === "image"
                   };
                 }}
               />

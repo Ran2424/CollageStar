@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EditorShell } from "@/src/components/editor/editor-shell";
@@ -295,6 +295,7 @@ describe("EditorShell", () => {
 
   it("renders demo photos on the canvas for image elements", () => {
     render(<EditorShell projectId="sample-polaroid-wall" />);
+    const canvas = screen.getByRole("main");
 
     expect(screen.getByLabelText("图片预览 露台咖啡")).toHaveStyle({
       backgroundImage: 'url("/api/demo-assets/WechatIMG15573.jpg")'
@@ -302,6 +303,9 @@ describe("EditorShell", () => {
     expect(screen.getByLabelText("图片预览 海边落日")).toHaveStyle({
       backgroundImage: 'url("/api/demo-assets/WechatIMG15575.jpg")'
     });
+    expect(within(canvas).queryByText("宽白边")).not.toBeInTheDocument();
+    expect(within(canvas).queryByText("花束特写")).not.toBeInTheDocument();
+    expect(within(canvas).queryByText("6°")).not.toBeInTheDocument();
   });
 
   it("moves a selected element by dragging on the canvas", () => {
@@ -325,6 +329,28 @@ describe("EditorShell", () => {
     fireEvent.mouseMove(window, { clientX: 40, clientY: 20 });
     fireEvent.mouseUp(window);
 
-    expect(screen.getByLabelText("当前尺寸")).toHaveTextContent("250 × 300");
+    expect(screen.getByLabelText("当前尺寸")).toHaveTextContent("250 × 333");
+  });
+
+  it("renders text layers as transparent text and supports text style controls", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    await user.click(screen.getByRole("button", { name: "添加文字" }));
+    await user.clear(screen.getByLabelText("文字内容"));
+    await user.type(screen.getByLabelText("文字内容"), "春天请回答");
+    await user.clear(screen.getByLabelText("文字颜色"));
+    await user.type(screen.getByLabelText("文字颜色"), "#d14f5c");
+    await user.clear(screen.getByLabelText("字号"));
+    await user.type(screen.getByLabelText("字号"), "42");
+
+    const textElement = screen.getByRole("button", { name: "画布元素 春天请回答" });
+
+    expect(textElement).toHaveStyle({
+      background: "transparent",
+      color: "rgb(209, 79, 92)",
+      fontSize: "42px"
+    });
   });
 });

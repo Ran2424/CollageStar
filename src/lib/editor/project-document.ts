@@ -48,7 +48,18 @@ export function parseEditorProjectDocument(rawValue: string | null): EditorProje
         y: typeof element.y === "number" ? element.y : 72 + index * 24,
         width: typeof element.width === "number" ? element.width : 210,
         height: typeof element.height === "number" ? element.height : 280,
-        brightness: typeof element.brightness === "number" ? element.brightness : 0
+        brightness: typeof element.brightness === "number" ? element.brightness : 0,
+        aspectRatio:
+          typeof element.aspectRatio === "number"
+            ? element.aspectRatio
+            : (typeof element.width === "number" ? element.width : 210) /
+              (typeof element.height === "number" ? element.height : 280),
+        textColor: typeof element.textColor === "string" ? element.textColor : "#2d241d",
+        fontSize: typeof element.fontSize === "number" ? element.fontSize : 28,
+        fontFamily:
+          typeof element.fontFamily === "string"
+            ? element.fontFamily
+            : "\"Avenir Next\", \"PingFang SC\", sans-serif"
       })),
       assets: Array.isArray(parsed.assets)
         ? parsed.assets.map((asset) => {

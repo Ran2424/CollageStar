@@ -35,6 +35,10 @@ export interface CanvasElement {
   frame: string;
   filterPreset: string;
   brightness: number;
+  aspectRatio: number;
+  textColor: string;
+  fontSize: number;
+  fontFamily: string;
 }
 
 export const editorTemplates: EditorTemplate[] = [
@@ -118,7 +122,11 @@ export const initialCanvasElements: CanvasElement[] = [
     zIndex: 1,
     frame: "经典白拍立得",
     filterPreset: "暖调胶片",
-    brightness: 0
+    brightness: 0,
+    aspectRatio: 210 / 280,
+    textColor: "#2d241d",
+    fontSize: 28,
+    fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
   },
   {
     id: "element-2",
@@ -134,7 +142,11 @@ export const initialCanvasElements: CanvasElement[] = [
     zIndex: 2,
     frame: "宽白边",
     filterPreset: "柔和褪色",
-    brightness: 6
+    brightness: 6,
+    aspectRatio: 190 / 248,
+    textColor: "#2d241d",
+    fontSize: 28,
+    fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
   },
   {
     id: "element-3",
@@ -150,7 +162,11 @@ export const initialCanvasElements: CanvasElement[] = [
     zIndex: 3,
     frame: "黑色相框",
     filterPreset: "冷蓝杂志",
-    brightness: -4
+    brightness: -4,
+    aspectRatio: 238 / 188,
+    textColor: "#fffaf5",
+    fontSize: 28,
+    fontFamily: "\"Avenir Next\", \"PingFang SC\", sans-serif"
   }
 ];
 
@@ -213,7 +229,8 @@ export function applyTemplateLayout(templateId: TemplateId, elements: CanvasElem
       width: layout.width,
       height: layout.height,
       rotation: layout.rotation,
-      frame: layout.frame
+      frame: layout.frame,
+      aspectRatio: layout.width / layout.height
     };
   });
 }
