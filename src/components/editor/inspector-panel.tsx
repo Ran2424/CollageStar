@@ -9,6 +9,7 @@ interface InspectorPanelProps {
   onBringForward: () => void;
   onSendBackward: () => void;
   onApplyFrame: (frame: string) => void;
+  onApplyCardRatio: (aspectRatio: number) => void;
   onApplyFilter: (filterPreset: string) => void;
   onTextChange: (value: string) => void;
   onTextColorChange: (value: string) => void;
@@ -27,6 +28,7 @@ export function InspectorPanel({
   onBringForward,
   onSendBackward,
   onApplyFrame,
+  onApplyCardRatio,
   onApplyFilter,
   onTextChange,
   onTextColorChange,
@@ -37,11 +39,21 @@ export function InspectorPanel({
 }: InspectorPanelProps) {
   const filterPresets = ["暖调胶片", "冷蓝杂志", "柔和褪色"];
   const framePresets = ["经典白拍立得", "宽白边", "黑色相框"];
+  const cardRatioPresets = [
+    { label: "1:1", value: 1 },
+    { label: "3:4", value: 3 / 4 },
+    { label: "4:5", value: 4 / 5 },
+    { label: "16:9", value: 16 / 9 }
+  ];
   const fontFamilyPresets = [
     "\"Avenir Next\", \"PingFang SC\", sans-serif",
     "\"Georgia\", \"Times New Roman\", serif",
     "\"Futura\", \"PingFang SC\", sans-serif"
   ];
+
+  const currentCardRatioLabel = selectedElement
+    ? `${Math.round(selectedElement.aspectRatio * 100) / 100}:1`
+    : "未设置";
 
   return (
     <aside className="editor-panel inspector-panel" role="complementary">
@@ -69,6 +81,12 @@ export function InspectorPanel({
         </span>
         <span aria-label="当前尺寸">
           {selectedElement ? `${selectedElement.width} × ${selectedElement.height}` : "未设置"}
+        </span>
+        <span aria-label="当前卡片比例">
+          {selectedElement
+            ? cardRatioPresets.find((preset) => Math.abs(preset.value - selectedElement.aspectRatio) < 0.01)?.label ??
+              currentCardRatioLabel
+            : "未设置"}
         </span>
       </div>
 
@@ -144,6 +162,29 @@ export function InspectorPanel({
                   aria-label={`应用边框 ${framePreset}`}
                 >
                   {framePreset}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      {selectedElement?.kind === "image" ? (
+        <div className="inspector-block">
+          <p className="inspector-label">卡片比例</p>
+          <div className="preset-stack">
+            {cardRatioPresets.map((preset) => {
+              const active = Math.abs(selectedElement.aspectRatio - preset.value) < 0.01;
+
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  className={active ? "preset-chip active" : "preset-chip"}
+                  onClick={() => onApplyCardRatio(preset.value)}
+                  aria-label={`应用卡片比例 ${preset.label}`}
+                >
+                  {preset.label}
                 </button>
               );
             })}

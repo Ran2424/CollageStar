@@ -67,6 +67,17 @@ describe("EditorShell", () => {
     expect(screen.getByRole("button", { name: "画布元素 露台咖啡" })).toHaveClass("frame-black-frame");
   });
 
+  it("updates the selected card ratio from the inspector", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    await user.click(screen.getByRole("button", { name: "应用卡片比例 1:1" }));
+
+    expect(screen.getByLabelText("当前尺寸")).toHaveTextContent("210 × 210");
+    expect(screen.getByLabelText("当前卡片比例")).toHaveTextContent("1:1");
+  });
+
   it("updates the selected filter preset from the inspector", async () => {
     const user = userEvent.setup();
 

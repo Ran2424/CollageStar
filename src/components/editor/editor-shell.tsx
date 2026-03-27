@@ -249,6 +249,14 @@ export function EditorShell({ projectId }: EditorShellProps) {
     }));
   };
 
+  const handleApplyCardRatio = (aspectRatio: number) => {
+    updateSelectedElement((element) => ({
+      ...element,
+      aspectRatio,
+      height: Math.max(120, Math.round(element.width / aspectRatio))
+    }));
+  };
+
   const handleTextColorChange = (textColor: string) => {
     updateSelectedElement((element) => ({
       ...element,
@@ -348,6 +356,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
           onBringForward={handleBringForward}
           onSendBackward={handleSendBackward}
           onApplyFrame={handleApplyFrame}
+          onApplyCardRatio={handleApplyCardRatio}
           onApplyFilter={handleApplyFilter}
           onTextChange={handleTextChange}
           onTextColorChange={handleTextColorChange}
