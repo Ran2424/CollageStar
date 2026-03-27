@@ -65,4 +65,27 @@ describe("EditorShell", () => {
 
     expect(screen.getByLabelText("当前滤镜")).toHaveTextContent("冷蓝杂志");
   });
+
+  it("adds a text element to the canvas and selects it", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    await user.click(screen.getByRole("button", { name: "添加文字" }));
+
+    expect(screen.getByLabelText("当前选中元素")).toHaveTextContent("新文字");
+    expect(screen.getByLabelText("元素计数")).toHaveTextContent("4");
+  });
+
+  it("updates the content of a selected text element", async () => {
+    const user = userEvent.setup();
+
+    render(<EditorShell projectId="sample-polaroid-wall" />);
+
+    await user.click(screen.getByRole("button", { name: "添加文字" }));
+    await user.clear(screen.getByLabelText("文字内容"));
+    await user.type(screen.getByLabelText("文字内容"), "春天请回答");
+
+    expect(screen.getByRole("button", { name: "画布元素 春天请回答" })).toBeInTheDocument();
+  });
 });

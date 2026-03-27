@@ -62,10 +62,30 @@ export function EditorShell({ projectId }: EditorShellProps) {
       id: elementId,
       assetId: asset.id,
       name: asset.name,
+      kind: "image",
+      content: asset.name,
       rotation: 4,
       zIndex: elements.length + 1,
       frame: activeTemplateId === "vintage-magazine" ? "黑色相框" : "经典白拍立得",
       filterPreset: activeTemplateId === "film-grid" ? "冷蓝杂志" : "暖调胶片"
+    };
+
+    setElements((currentElements) => [...currentElements, nextElement]);
+    setSelectedElementId(elementId);
+  };
+
+  const handleAddText = () => {
+    const elementId = `element-${crypto.randomUUID()}`;
+    const nextElement: CanvasElement = {
+      id: elementId,
+      assetId: "text-layer",
+      name: "新文字",
+      kind: "text",
+      content: "新文字",
+      rotation: -2,
+      zIndex: elements.length + 1,
+      frame: "无边框",
+      filterPreset: "无滤镜"
     };
 
     setElements((currentElements) => [...currentElements, nextElement]);
@@ -107,12 +127,21 @@ export function EditorShell({ projectId }: EditorShellProps) {
     }));
   };
 
+  const handleTextChange = (content: string) => {
+    updateSelectedElement((element) => ({
+      ...element,
+      name: content || "新文字",
+      content
+    }));
+  };
+
   return (
     <div className="editor-page">
       <Toolbar
         projectName={projectId === editorProject.id ? editorProject.name : "拼贴编辑器"}
         canvasLabel={editorProject.canvasLabel}
         saveStatus={editorProject.status}
+        onAddText={handleAddText}
       />
       <div className="editor-layout">
         <div className="editor-left-column">
@@ -138,6 +167,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
           onSendBackward={handleSendBackward}
           onApplyFrame={handleApplyFrame}
           onApplyFilter={handleApplyFilter}
+          onTextChange={handleTextChange}
         />
       </div>
     </div>

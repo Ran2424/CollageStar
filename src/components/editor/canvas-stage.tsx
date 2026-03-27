@@ -41,9 +41,10 @@ export function CanvasStage({
               }}
               onClick={() => onSelectElement(element.id)}
               aria-pressed={active}
+              aria-label={`画布元素 ${element.content}`}
             >
-              <span className="canvas-item-frame">{element.frame}</span>
-              <strong>{element.name}</strong>
+              <span className="canvas-item-frame">{element.kind === "text" ? "文字层" : element.frame}</span>
+              <strong>{element.content}</strong>
               <span>{element.rotation}°</span>
             </button>
           );

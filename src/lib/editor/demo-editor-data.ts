@@ -23,6 +23,8 @@ export interface CanvasElement {
   id: string;
   assetId: string;
   name: string;
+  kind: "image" | "text";
+  content: string;
   rotation: number;
   zIndex: number;
   frame: string;
@@ -72,6 +74,8 @@ export const initialCanvasElements: CanvasElement[] = [
     id: "element-1",
     assetId: "asset-2",
     name: "露台咖啡",
+    kind: "image",
+    content: "露台咖啡",
     rotation: -8,
     zIndex: 1,
     frame: "经典白拍立得",
@@ -81,6 +85,8 @@ export const initialCanvasElements: CanvasElement[] = [
     id: "element-2",
     assetId: "asset-3",
     name: "花束特写",
+    kind: "image",
+    content: "花束特写",
     rotation: 6,
     zIndex: 2,
     frame: "宽白边",
@@ -90,6 +96,8 @@ export const initialCanvasElements: CanvasElement[] = [
     id: "element-3",
     assetId: "asset-4",
     name: "海边落日",
+    kind: "image",
+    content: "海边落日",
     rotation: -3,
     zIndex: 3,
     frame: "黑色相框",

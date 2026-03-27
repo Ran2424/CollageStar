@@ -430,6 +430,16 @@ a {
   gap: 10px;
 }
 
+.text-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.86);
+  font: inherit;
+  color: var(--ink);
+}
+
 @media (max-width: 1180px) {
   .editor-layout {
     grid-template-columns: 1fr;

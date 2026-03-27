@@ -4,9 +4,10 @@ interface ToolbarProps {
   projectName: string;
   canvasLabel: string;
   saveStatus: string;
+  onAddText: () => void;
 }
 
-export function Toolbar({ projectName, canvasLabel, saveStatus }: ToolbarProps) {
+export function Toolbar({ projectName, canvasLabel, saveStatus, onAddText }: ToolbarProps) {
   return (
     <header className="editor-toolbar" role="banner">
       <div>
@@ -16,6 +17,9 @@ export function Toolbar({ projectName, canvasLabel, saveStatus }: ToolbarProps) 
       </div>
       <div className="editor-toolbar-actions">
         <SaveIndicator status={saveStatus} />
+        <button type="button" className="ghost-button" onClick={onAddText}>
+          添加文字
+        </button>
         <button type="button" className="ghost-button">
           撤销
         </button>

@@ -10,6 +10,7 @@ interface InspectorPanelProps {
   onSendBackward: () => void;
   onApplyFrame: (frame: string) => void;
   onApplyFilter: (filterPreset: string) => void;
+  onTextChange: (value: string) => void;
 }
 
 export function InspectorPanel({
@@ -20,7 +21,8 @@ export function InspectorPanel({
   onBringForward,
   onSendBackward,
   onApplyFrame,
-  onApplyFilter
+  onApplyFilter,
+  onTextChange
 }: InspectorPanelProps) {
   const filterPresets = ["暖调胶片", "冷蓝杂志", "柔和褪色"];
   const framePresets = ["经典白拍立得", "宽白边", "黑色相框"];
@@ -97,6 +99,21 @@ export function InspectorPanel({
           })}
         </div>
       </div>
+
+      {selectedElement?.kind === "text" ? (
+        <div className="inspector-block">
+          <label className="inspector-label" htmlFor="text-content-input">
+            文字内容
+          </label>
+          <input
+            id="text-content-input"
+            className="text-input"
+            aria-label="文字内容"
+            value={selectedElement.content}
+            onChange={(event) => onTextChange(event.target.value)}
+          />
+        </div>
+      ) : null}
     </aside>
   );
 }
